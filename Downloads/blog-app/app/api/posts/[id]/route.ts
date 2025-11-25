@@ -3,14 +3,15 @@ import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
-// GET single post
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await context.params;
+
   try {
     const post = await prisma.post.findUnique({
-      where: { id: parseInt(params.id) },
+      where: { id: parseInt(id) },
     });
 
     if (!post) {
@@ -26,15 +27,17 @@ export async function GET(
   }
 }
 
-// PUT update post
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await context.params;
+
   try {
     const body = await request.json();
+
     const post = await prisma.post.update({
-      where: { id: parseInt(params.id) },
+      where: { id: parseInt(id) },
       data: {
         author: body.author,
         title: body.title,
@@ -45,6 +48,7 @@ export async function PUT(
         isPublic: body.isPublic !== false,
       },
     });
+
     return NextResponse.json(post);
   } catch (error) {
     return NextResponse.json(
@@ -57,12 +61,15 @@ export async function PUT(
 // DELETE post
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await context.params;
+
   try {
     await prisma.post.delete({
-      where: { id: parseInt(params.id) },
+      where: { id: parseInt(id) },
     });
+
     return NextResponse.json({ message: "Post deleted successfully" });
   } catch (error) {
     return NextResponse.json(

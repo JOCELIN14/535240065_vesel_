@@ -3,7 +3,6 @@ import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
-// POST to like a post
 export async function POST(
   request: NextRequest,
   { params }: { params: { id: string } }

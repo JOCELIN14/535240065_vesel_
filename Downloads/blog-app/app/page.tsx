@@ -1,6 +1,17 @@
 import Link from "next/link";
+import prisma from "@/lib/prisma";
 
-export default function Home() {
+async function getPosts() {
+  const posts = await prisma.post.findMany({
+    where: { published: true },
+    orderBy: { createdAt: "desc" },
+  });
+  return posts;
+}
+
+export default async function Home() {
+  const posts = await getPosts();
+
   return (
     <div className="min-h-screen bg-blue-600">
       <div className="container py-5">
@@ -25,6 +36,30 @@ export default function Home() {
                   <p className="fs-5 mb-0">
                     <strong>Topik:</strong> Social Media Website
                   </p>
+                </div>
+
+                <h4 className="mt-5 mb-4 text-start">
+                  Daftar Postingan (Read-Only):
+                </h4>
+                <div className="text-start">
+                  {posts.length === 0 ? (
+                    <p className="text-muted">
+                      Belum ada postingan yang diterbitkan.
+                    </p>
+                  ) : (
+                    posts.map((post) => (
+                      <div
+                        key={post.id}
+                        className="p-3 mb-3 border rounded-3 shadow-sm bg-white"
+                      >
+                        <h5 className="text-primary mb-1">{post.title}</h5>
+                        <p className="mb-2">{post.content}</p>
+                        <small className="text-muted">
+                          Dibuat: {post.createdAt.toLocaleDateString()}
+                        </small>
+                      </div>
+                    ))
+                  )}
                 </div>
 
                 <div className="mt-5">
